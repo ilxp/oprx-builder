@@ -62,15 +62,22 @@ jobs:
       with:
         build-mount-path: /builder
 
-    - name: Install Zig
-      env:
-        ZIG_VERSION: "0.14.0" # 请替换为脚本要求的实际版本
+    - name: Resolve honk toolchain pins
+      id: honk-toolchain
+      shell: bash
       run: |
-        curl -fsSL -o /tmp/zig.tar.xz \
-        "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
-        sudo tar -xJf /tmp/zig.tar.xz -C /usr/local
-        sudo ln -sf "/usr/local/zig-x86_64-linux-${ZIG_VERSION}/zig" /usr/local/bin/zig
-        zig version # 验证安装
+        set -euo pipefail
+        ./honk/honk_toolchain.sh | tee "$RUNNER_TEMP/honk-toolchain.env"
+        . "$RUNNER_TEMP/honk-toolchain.env"
+        echo "zig_version=${ZIG_VERSION}" >> "$GITHUB_OUTPUT"
+
+    - name: Setup Zig
+      uses: mlugg/setup-zig@v2
+      with:
+        version: ${{ steps.honk-toolchain.outputs.zig_version }}
+
+    - name: Build System Setup
+      uses: sbwml/actions@openwrt-build-setup
     
     - name: Build System Setup
       uses: sbwml/actions@openwrt-build-setup
