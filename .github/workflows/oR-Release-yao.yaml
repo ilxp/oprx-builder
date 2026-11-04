@@ -62,23 +62,6 @@ jobs:
       with:
         build-mount-path: /builder
 
-    - name: Resolve honk toolchain pins
-      id: honk-toolchain
-      shell: bash
-      run: |
-        set -euo pipefail
-        ./honk/honk_toolchain.sh | tee "$RUNNER_TEMP/honk-toolchain.env"
-        . "$RUNNER_TEMP/honk-toolchain.env"
-        echo "zig_version=${ZIG_VERSION}" >> "$GITHUB_OUTPUT"
-
-    - name: Setup Zig
-      uses: mlugg/setup-zig@v2
-      with:
-        version: ${{ steps.honk-toolchain.outputs.zig_version }}
-
-    - name: Build System Setup
-      uses: sbwml/actions@openwrt-build-setup
-    
     - name: Build System Setup
       uses: sbwml/actions@openwrt-build-setup
 
