@@ -74,6 +74,42 @@ jobs:
     - name: Install LLVM
       uses: sbwml/actions@install-llvm
 
+    # ---- honk 源码编译依赖 ----
+    - name: Resolve honk toolchain versions
+      id: honk-toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        git clone --depth 1 https://github.com/QiuSimons/luci-app-honk /tmp/luci-app-honk
+        . /tmp/luci-app-honk/honk/honk_toolchain.sh
+        echo "zig_version=${ZIG_VERSION}" >> "$GITHUB_OUTPUT"
+        echo "bpf_linker_version=${BPF_LINKER_VERSION}" >> "$GITHUB_OUTPUT"
+        echo "bpf_linker_sha256=${BPF_LINKER_SHA256}" >> "$GITHUB_OUTPUT"
+
+    - name: Setup Zig
+      uses: mlugg/setup-zig@v2
+      with:
+        version: ${{ steps.honk-toolchain.outputs.zig_version }}
+
+    - name: Symlink Zig to /usr/local/bin
+      shell: bash
+      run: |
+        sudo ln -sf "$(command -v zig)" /usr/local/bin/zig
+        /usr/local/bin/zig version
+
+    - name: Install bpf-linker
+      shell: bash
+      run: |
+        set -euo pipefail
+        V="${{ steps.honk-toolchain.outputs.bpf_linker_version }}"
+        SHA="${{ steps.honk-toolchain.outputs.bpf_linker_sha256 }}"
+        curl -fsSL -o /tmp/bpf-linker.tar.zst \
+          "https://github.com/aya-rs/bpf-linker/releases/download/v${V}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
+        echo "${SHA}  /tmp/bpf-linker.tar.zst" | sha256sum -c -
+        sudo tar --zstd -xf /tmp/bpf-linker.tar.zst -C /usr/local/bin
+        bpf-linker --version
+    # ---- 结束 ----
+
     - name: Restore Cached
       uses: actions/cache/restore@v4
       with:
