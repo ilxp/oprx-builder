@@ -68,7 +68,7 @@ jobs:
     - name: Install LLVM
       uses: sbwml/actions@install-llvm
 
-    # ---- 新增：honk 源码编译依赖 ----
+    # ---- honk 源码编译依赖 ----
     - name: Resolve honk toolchain versions
       id: honk-toolchain
       shell: bash
@@ -102,7 +102,7 @@ jobs:
         echo "${SHA}  /tmp/bpf-linker.tar.zst" | sha256sum -c -
         sudo tar --zstd -xf /tmp/bpf-linker.tar.zst -C /usr/local/bin
         bpf-linker --version
-    # ---- 新增结束 ----
+    # ---- 结束 ----
 
     - name: Restore Cached
       uses: actions/cache/restore@v4
