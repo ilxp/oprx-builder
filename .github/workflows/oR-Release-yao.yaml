@@ -74,8 +74,8 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
-        git clone --depth 1 https://github.com/QiuSimons/luci-app-honk /tmp/luci-app-honk
-        . /tmp/luci-app-honk/honk/honk_toolchain.sh
+        git clone --depth 1 https://github.com/QiuSimons/luci-app-daeuniverse /tmp/luci-app-daeuniverse
+        . /tmp/luci-app-daeuniverse/honk/honk_toolchain.sh
         echo "zig_version=${ZIG_VERSION}" >> "$GITHUB_OUTPUT"
         echo "bpf_linker_version=${BPF_LINKER_VERSION}" >> "$GITHUB_OUTPUT"
         echo "bpf_linker_sha256=${BPF_LINKER_SHA256}" >> "$GITHUB_OUTPUT"
