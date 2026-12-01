@@ -68,7 +68,7 @@ jobs:
     - name: Install LLVM
       uses: sbwml/actions@install-llvm
 
-    # ---- honk 源码编译依赖 ----
+    # ---- daeuniverse  源码编译依赖 ----
     - name: Resolve honk toolchain versions
       id: honk-toolchain
       shell: bash
