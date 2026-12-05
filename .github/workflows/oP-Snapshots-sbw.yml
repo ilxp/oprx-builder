@@ -74,17 +74,32 @@ jobs:
     - name: Install LLVM
       uses: sbwml/actions@install-llvm
 
-    # ---- honk 源码编译依赖 ----
+    # ---- daeuniverse 源码编译依赖 ----
     - name: Resolve honk toolchain versions
       id: honk-toolchain
       shell: bash
       run: |
         set -euo pipefail
-        git clone --depth 1 https://github.com/QiuSimons/luci-app-honk /tmp/luci-app-honk
-        . /tmp/luci-app-honk/honk/honk_toolchain.sh
+        git clone --depth 1 https://github.com/QiuSimons/luci-app-daeuniverse /tmp/luci-app-daeuniverse
+        /tmp/luci-app-daeuniverse/honk/honk_toolchain.sh | tee "$RUNNER_TEMP/honk-toolchain.env"
+        . "$RUNNER_TEMP/honk-toolchain.env"
         echo "zig_version=${ZIG_VERSION}" >> "$GITHUB_OUTPUT"
         echo "bpf_linker_version=${BPF_LINKER_VERSION}" >> "$GITHUB_OUTPUT"
         echo "bpf_linker_sha256=${BPF_LINKER_SHA256}" >> "$GITHUB_OUTPUT"
+
+    - name: Install host dependencies for dae (eBPF & Clang)
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends clang llvm file
+
+    - name: Set up Go
+      uses: actions/setup-go@v6
+      with:
+        go-version: 'stable'
+        check-latest: true
+        cache: false
 
     - name: Setup Zig
       uses: mlugg/setup-zig@v2
